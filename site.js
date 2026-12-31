@@ -19,6 +19,15 @@ if (sd) {
 }
 $$('dialog').forEach(d => d.addEventListener('click', e => { if (e.target == d || e.target.closest('.x')) d.close(); }));
 
+// big play button on the players inside a page: a click anywhere on the picture starts the video
+$$('main video').forEach(v => {
+  const box = document.createElement('div'), b = document.createElement('button');
+  box.className = 'vw'; b.type = 'button'; b.className = 'go'; b.setAttribute('aria-label', 'Play: ' + v.getAttribute('aria-label'));
+  v.replaceWith(box); box.append(v, b); v.controls = false;
+  v.addEventListener('play', () => { v.controls = true; b.remove(); }, { once: true });
+  b.addEventListener('click', () => { v.play().catch(() => { v.controls = true; b.remove(); }); v.focus(); });
+});
+
 // only one video plays at a time
 $$('video').forEach(v => v.addEventListener('play', () => $$('video').forEach(o => o != v && o.pause())));
 
